@@ -6,6 +6,7 @@ import { Id } from '../../convex/_generated/dataModel';
 import { useSendInput } from '../hooks/sendInput';
 import { Player } from '../../convex/aiTown/player';
 import { Conversation } from '../../convex/aiTown/conversation';
+import { toastOnError } from '../toasts';
 
 export function MessageInput({
   worldId,
@@ -65,13 +66,22 @@ export function MessageInput({
       messageUuid = currentlyTyping.messageUuid;
     }
     messageUuid = messageUuid || crypto.randomUUID();
-    await writeMessage({
-      worldId,
-      playerId: humanPlayer.id,
-      conversationId: conversation.id,
-      text,
-      messageUuid,
-    });
+    try {
+      await toastOnError(
+        writeMessage({
+          worldId,
+          playerId: humanPlayer.id,
+          conversationId: conversation.id,
+          text,
+          messageUuid,
+        }),
+      );
+    } catch {
+      // Put the message back so it isn't lost, unless they've started a new one.
+      if (inputRef.current && !inputRef.current.innerText) {
+        inputRef.current.innerText = text;
+      }
+    }
   };
   return (
     <div className="leading-tight mb-6">
