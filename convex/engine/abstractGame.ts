@@ -142,7 +142,13 @@ export async function engineInsertInput(
     .withIndex('byInputNumber', (q) => q.eq('engineId', engineId))
     .order('desc')
     .first();
-  const number = prevInput ? prevInput.number + 1 : 0;
+  // The vacuum cron can delete every input while a world sits idle. Carry on
+  // from the engine's cursor then, or the new inputs would be numbered below it
+  // and never get processed.
+  const lastNumber = prevInput
+    ? prevInput.number
+    : (await ctx.db.get(engineId))?.processedInputNumber ?? -1;
+  const number = lastNumber + 1;
   const inputId = await ctx.db.insert('inputs', {
     engineId,
     number,
