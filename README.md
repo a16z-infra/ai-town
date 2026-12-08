@@ -24,7 +24,7 @@ above) are written in Python.
 - 💻 [Stack](#stack)
 - 🧠 [Installation](#installation) (cloud, local, Docker, self-host, Fly.io, ...)
 - 💻️ [Windows Pre-requisites](#windows-installation)
-- 🤖 [Configure your LLM of choice](#connect-an-llm) (Ollama, OpenAI, Together.ai, ...)
+- 🤖 [Configure your LLM of choice](#connect-an-llm) (Ollama, OpenAI, Convex AI Gateway, Together.ai, ...)
 - 👤 [Customize - YOUR OWN simulated world](#customize-your-own-simulation)
 - 👩‍💻 [Deploying to production](#deploy-the-app-to-production)
 - 🐛 [Troubleshooting](#troubleshooting)
@@ -215,6 +215,24 @@ npx convex env set OPENAI_API_KEY 'your-key'
 ```
 
 Optional: choose models with `OPENAI_CHAT_MODEL` and `OPENAI_EMBEDDING_MODEL`.
+
+### Convex AI Gateway
+
+If your Convex team is on a paid plan you can use the
+[Convex AI Gateway](https://docs.convex.dev/ai-gateway/overview) and skip the API key altogether.
+Convex holds the provider credentials and bills the usage to your team.
+
+```ts
+// In convex/util/llm.ts change the following line:
+export const EMBEDDING_DIMENSION = OPENAI_EMBEDDING_DIMENSION;
+```
+
+```sh
+npx convex env set LLM_PROVIDER convex
+```
+
+Optional: choose a different chat model with `GATEWAY_CHAT_MODEL`, using a name from the
+[models list](https://docs.convex.dev/ai-gateway/models).
 
 ### Together.ai
 
