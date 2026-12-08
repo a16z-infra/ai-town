@@ -181,6 +181,9 @@ function makeRange(values: number[]) {
 
 function normalize(value: number, range: readonly [number, number]) {
   const [min, max] = range;
+  // When every candidate has the same value (often true for importance) the
+  // range is zero. Dividing by it would make every overall score NaN.
+  if (max === min) return 0;
   return (value - min) / (max - min);
 }
 
