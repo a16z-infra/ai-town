@@ -5,7 +5,7 @@ import { Doc } from '../../convex/_generated/dataModel';
 import { Player } from '../../convex/aiTown/player';
 import { unpackPathComponent } from '../../convex/util/types';
 
-export function DebugPath({ player, tileDim }: { player: Player; tileDim: number }) {
+export function DebugPath({ player, tileDim, now }: { player: Player; tileDim: number; now?: number }) {
   const path = player.pathfinding?.state.kind == 'moving' && player.pathfinding.state.path;
   const draw = useCallback(
     (g: PixiGraphics) => {
@@ -13,21 +13,27 @@ export function DebugPath({ player, tileDim }: { player: Player; tileDim: number
       if (!path) {
         return;
       }
-      let first = true;
+      const clock = now ?? Date.now();
+      const px = player.position.x * tileDim + tileDim / 2;
+      const py = player.position.y * tileDim + tileDim / 2;
+      g.moveTo(px, py);
+      g.lineStyle(2, debugColor(player.id), 0.5);
+      let drawn = false;
       for (const p of path) {
-        const { position } = unpackPathComponent(p as any);
+        const { position, t } = unpackPathComponent(p as any);
+        if (t < clock) {
+          continue;
+        }
         const x = position.x * tileDim + tileDim / 2;
         const y = position.y * tileDim + tileDim / 2;
-        if (first) {
-          g.moveTo(x, y);
-          g.lineStyle(2, debugColor(player.id), 0.5);
-          first = false;
-        } else {
-          g.lineTo(x, y);
-        }
+        g.lineTo(x, y);
+        drawn = true;
+      }
+      if (!drawn) {
+        g.clear();
       }
     },
-    [path],
+    [path, now, player.position.x, player.position.y, tileDim, player.id],
   );
   return path ? <Graphics draw={draw} /> : null;
 }
