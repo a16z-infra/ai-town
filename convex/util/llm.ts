@@ -6,8 +6,18 @@ const OLLAMA_EMBEDDING_DIMENSION = 1024;
 
 export const EMBEDDING_DIMENSION: number = OLLAMA_EMBEDDING_DIMENSION;
 
-export function detectMismatchedLLMProvider() {
-  switch (EMBEDDING_DIMENSION) {
+// Keep init and the request path in sync when multiple credentials are set.
+function builtInCloudProvider() {
+  const provider = process.env.LLM_PROVIDER;
+  if (provider === 'convex') return 'convex';
+  if (provider ? provider === 'openai' : process.env.OPENAI_API_KEY) return 'openai';
+  if (process.env.TOGETHER_API_KEY) return 'together';
+}
+
+export function detectMismatchedLLMProvider(dimension = EMBEDDING_DIMENSION) {
+  // A custom endpoint can serve the same vector sizes as OpenAI or Together.
+  if (process.env.LLM_API_URL && !builtInCloudProvider()) return;
+  switch (dimension) {
     case OPENAI_EMBEDDING_DIMENSION:
       if (process.env.LLM_PROVIDER !== 'convex' && !process.env.OPENAI_API_KEY) {
         throw new Error(
@@ -44,7 +54,7 @@ export interface LLMConfig {
 }
 
 export function getLLMConfig(): LLMConfig {
-  const provider = process.env.LLM_PROVIDER;
+  const provider = builtInCloudProvider();
   if (provider === 'convex') {
     if (EMBEDDING_DIMENSION !== OPENAI_EMBEDDING_DIMENSION) {
       throw new Error('EMBEDDING_DIMENSION must be 1536 for the Convex AI Gateway');
@@ -58,7 +68,7 @@ export function getLLMConfig(): LLMConfig {
       apiKey: undefined,
     };
   }
-  if (provider ? provider === 'openai' : process.env.OPENAI_API_KEY) {
+  if (provider === 'openai') {
     if (EMBEDDING_DIMENSION !== OPENAI_EMBEDDING_DIMENSION) {
       throw new Error('EMBEDDING_DIMENSION must be 1536 for OpenAI');
     }
@@ -71,7 +81,7 @@ export function getLLMConfig(): LLMConfig {
       apiKey: process.env.OPENAI_API_KEY,
     };
   }
-  if (process.env.TOGETHER_API_KEY) {
+  if (provider === 'together') {
     if (EMBEDDING_DIMENSION !== TOGETHER_EMBEDDING_DIMENSION) {
       throw new Error('EMBEDDING_DIMENSION must be 768 for Together.ai');
     }

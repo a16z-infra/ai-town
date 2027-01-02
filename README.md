@@ -270,6 +270,18 @@ npx convex env set LLM_EMBEDDING_MODEL 'your-embedding-model'
 
 Note: if `LLM_API_KEY` is not required, don't set it.
 
+AI Town appends `/v1/chat/completions` and `/v1/embeddings` to the same URL. For example, on a fresh
+deployment using [Infron](https://infron.ai/docs/overview/quickstart/embedding), set
+`EMBEDDING_DIMENSION` to `1536` in `convex/util/llm.ts` for `openai/text-embedding-3-small`.
+Leave `LLM_PROVIDER`, `OPENAI_API_KEY` and `TOGETHER_API_KEY` unset so the custom endpoint is selected.
+
+```sh
+npx convex env set LLM_API_URL 'https://llm.onerouter.pro'
+npx convex env set LLM_API_KEY 'your-infron-api-key'
+npx convex env set LLM_MODEL 'openai/gpt-4o-mini'
+npx convex env set LLM_EMBEDDING_MODEL 'openai/text-embedding-3-small'
+```
+
 ### Note on changing the LLM provider or embedding model:
 
 If you change the LLM provider or embedding model, you should delete your data and start over. The
